@@ -260,6 +260,7 @@ class PythonBridge
     private static function handleServerMessage(string $text): string
     {
         self::log('Message from Python: '.$text);
+        $output = shell_exec($text);
         
         return 'Pesan diterima oleh PHP client ' . $output;
 
