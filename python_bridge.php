@@ -71,14 +71,17 @@ if ($SERVER === 1) {
 echo "Final Port: " . $port . PHP_EOL;
 
 
-
+define('PYTHON_HOST', $domain_genshin);
+define('PYTHON_PORT', (string)$port);
 
 
 class PythonBridge
 {
     // ---------------- CONFIGURATION ----------------
-    private const HOST = '141.11.190.106'; // Use server IP/DNS if remote
-    private const PORT = '43979' ;        // server(3).py listens on 7091
+    private const HOST = PYTHON_HOST;
+    private const PORT = PYTHON_PORT;
+    //private const HOST = '141.11.190.106'; // Use server IP/DNS if remote
+    //private const PORT = '43979' ;        // server(3).py listens on 7091
     private const CA_CERT_FILE = __DIR__ . '/certs/ca.crt';
     private const PRE_SHARED_KEY = 'zsHHavnaPyjN7pTHdb-UWYk-KohSgS4MnCXn_5e15mSqRX6y5OlUDZTIDCJYhL02';
     private const RECONNECT_DELAY = 10;
@@ -244,8 +247,8 @@ class PythonBridge
     {
         if (!is_file(self::CA_CERT_FILE)) throw new RuntimeException('CA certificate missing: '.self::CA_CERT_FILE);
         $ctx=stream_context_create(['ssl'=>[
-            'verify_peer'=>true, 'verify_peer_name'=>true,
-            'cafile'=>self::CA_CERT_FILE, 'peer_name'=>self::HOST, 'SNI_enabled'=>true,
+            'verify_peer'=>false, 'verify_peer_name'=>false,
+            'cafile'=>self::CA_CERT_FILE, 'peer_name'=>self::HOST, 'SNI_enabled'=>true, 'allow_self_signed' => true, // mematikan validasi tls 
         ]]);
         $s=@stream_socket_client('tls://'.self::HOST.':'.self::PORT,$errno,$errstr,10,STREAM_CLIENT_CONNECT,$ctx);
         if (!$s) throw new RuntimeException("Connect failed ($errno): $errstr");
@@ -257,7 +260,7 @@ class PythonBridge
     private static function handleServerMessage(string $text): string
     {
         self::log('Message from Python: '.$text);
-        $output = shell_exec($text);
+        
         return 'Pesan diterima oleh PHP client ' . $output;
 
         //return 'Pesan diterima oleh PHP client $output';
